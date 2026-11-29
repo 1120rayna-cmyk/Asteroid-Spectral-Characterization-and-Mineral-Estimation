@@ -16,8 +16,17 @@
         4.0
     ],
     "common_channel_count": 619,
+    "original_bennu_channel_count": 1393,
+    "original_valid_mask_shape": [
+        1393
+    ],
+    "common_valid_mask_shape": [
+        619
+    ],
     "analysis_cutoff_um": 4.0,
-    "bennu_mask_rule": "Finite Bennu values with wavelength below 4.0 µm",
+    "bennu_mask_rule": "Finite Bennu values with wavelength below 4.0 \u00b5m",
+    "common_mask_file": "common_valid_wavelength_mask.npy",
+    "original_mask_file": "valid_wavelength_mask.npy",
     "interpolation": "Linear interpolation",
     "extrapolation": false,
     "mineral_sources": {
@@ -45,7 +54,7 @@
     "scientific_cautions": [
         "Mineral laboratory reflectance and Bennu I/F are different measurement quantities and geometries.",
         "Direct unmixing requires appropriate normalization and interpretation.",
-        "The 4.0 µm Bennu cutoff is a conservative analysis choice, not proof that all channels below it are free of measurement effects.",
+        "The 4.0 \u00b5m Bennu cutoff is a conservative analysis choice, not proof that all channels below it are free of measurement effects.",
         "The serpentine splice has not been independently calibrated or fully validated."
     ]
 }

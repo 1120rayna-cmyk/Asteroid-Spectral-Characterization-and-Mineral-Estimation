@@ -24,7 +24,6 @@ FIGURES = ROOT / "results/data_processing"
 OUTPUT.mkdir(parents=True, exist_ok=True)
 FIGURES.mkdir(parents=True, exist_ok=True)
 
-# Explicit filenames: serpentine has no .txt extension.
 MINERAL_FILES = {
     "calcite": "calcite.tab.txt",
     "magnetite": "magnetite.tab.txt",
@@ -34,7 +33,6 @@ MINERAL_FILES = {
 
 MINERALS = list(MINERAL_FILES.keys())
 
-# Main analysis limits in micrometers.
 ANALYSIS_MIN = 1.8
 ANALYSIS_MAX = 4.0
 
@@ -54,8 +52,7 @@ with fits.open(FITS_FILE) as hdul:
 if len(bennu) != len(bennu_wavelength):
     raise ValueError("Bennu wavelength and spectrum lengths differ.")
 
-# Retain finite Bennu channels below 4.0 µm.
-# The suspicious long-wavelength tail is excluded.
+# Original-grid validity mask: 1393 channels.
 bennu_valid = (
     np.isfinite(bennu)
     & np.isfinite(bennu_wavelength)
@@ -85,7 +82,6 @@ for mineral, filename in MINERAL_FILES.items():
 
     with open(file_path, "r", errors="ignore") as f:
 
-        # First line contains the sample count.
         next(f, None)
 
         for line in f:
@@ -98,7 +94,6 @@ for mineral, filename in MINERAL_FILES.items():
                 wavelength_nm = float(parts[0])
                 reflectance = float(parts[1])
             except ValueError:
-                # Ignore metadata/footer lines.
                 continue
 
             if (
@@ -121,10 +116,8 @@ for mineral, filename in MINERAL_FILES.items():
         np.diff(data[:, 0]) > 0
     )
 
-    # Sort wavelength and reflectance together.
     data = data[np.argsort(data[:, 0])]
 
-    # Remove duplicate wavelengths, if present.
     _, unique_indices = np.unique(
         data[:, 0],
         return_index=True
@@ -174,7 +167,8 @@ print(
     f"{common_min:.4f}-{common_max:.4f} µm"
 )
 
-# Use Bennu's native wavelength channels.
+# Select Bennu's native channels in the common range.
+# This is a 1393-element selection mask.
 common_mask = (
     bennu_valid
     & (bennu_wavelength >= common_min)
@@ -189,6 +183,15 @@ if len(common_wavelength) < 2:
         "Insufficient Bennu channels in common mineral range."
     )
 
+# Common-grid validity mask: 619 channels.
+# Every channel in this grid must be finite.
+common_valid_mask = np.isfinite(common_bennu)
+
+if not np.all(common_valid_mask):
+    raise ValueError(
+        "Non-finite values found in common Bennu spectrum."
+    )
+
 
 # =====================================================
 # 5. INTERPOLATE MINERAL ENDMEMBERS
@@ -200,8 +203,6 @@ for mineral in MINERALS:
 
     data = mineral_data[mineral]
 
-    # No extrapolation: common grid lies inside
-    # every mineral's measured wavelength coverage.
     interpolated = np.interp(
         common_wavelength,
         data[:, 0],
@@ -218,42 +219,33 @@ if endmember_matrix.shape != (
 ):
     raise ValueError("Unexpected endmember matrix dimensions.")
 
+if not np.all(np.isfinite(endmember_matrix)):
+    raise ValueError("Non-finite endmember values detected.")
+
 
 # =====================================================
 # 6. SAVE PROCESSED DATA
 # =====================================================
 
-np.save(
-    OUTPUT / "common_wavelengths.npy",
-    common_wavelength
-)
+np.save(OUTPUT / "common_wavelengths.npy", common_wavelength)
+np.save(OUTPUT / "common_bennu_spectrum.npy", common_bennu)
+np.save(OUTPUT / "mineral_endmembers.npy", endmember_matrix)
 
-np.save(
-    OUTPUT / "common_bennu_spectrum.npy",
-    common_bennu
-)
+np.save(OUTPUT / "bennu_wavelengths.npy", bennu_wavelength)
+np.save(OUTPUT / "bennu_spectrum.npy", bennu)
 
-np.save(
-    OUTPUT / "mineral_endmembers.npy",
-    endmember_matrix
-)
-
-np.save(
-    OUTPUT / "bennu_wavelengths.npy",
-    bennu_wavelength
-)
-
-np.save(
-    OUTPUT / "bennu_spectrum.npy",
-    bennu
-)
-
+# Original Bennu-grid mask: shape (1393,)
 np.save(
     OUTPUT / "valid_wavelength_mask.npy",
     bennu_valid
 )
 
-# Also save each processed mineral separately.
+# Common-grid mask: shape (619,)
+np.save(
+    OUTPUT / "common_valid_wavelength_mask.npy",
+    common_valid_mask
+)
+
 for mineral in MINERALS:
     np.save(
         OUTPUT / f"{mineral}_processed.npy",
@@ -283,11 +275,18 @@ metadata = {
 
     "common_channel_count": int(len(common_wavelength)),
 
+    "original_bennu_channel_count": int(len(bennu)),
+    "original_valid_mask_shape": list(bennu_valid.shape),
+    "common_valid_mask_shape": list(common_valid_mask.shape),
+
     "analysis_cutoff_um": ANALYSIS_MAX,
 
     "bennu_mask_rule": (
         "Finite Bennu values with wavelength below 4.0 µm"
     ),
+
+    "common_mask_file": "common_valid_wavelength_mask.npy",
+    "original_mask_file": "valid_wavelength_mask.npy",
 
     "interpolation": "Linear interpolation",
     "extrapolation": False,
@@ -297,6 +296,13 @@ metadata = {
     "serpentine_notes": {
         "sample": "Lizardite C53",
         "sample_id": "JB-JLB-526",
+        "relab_spectrum_id": "1101s526",
+        "measurement_geometry": "Biconical",
+        "instrument": (
+            "Nicolet 740 FTIR with Spectra-Tech "
+            "Bi-conical Diffuse Reflectance Accessory"
+        ),
+        "measurement_date": "2001-11-30",
         "original_samples": 2580,
         "original_wavelength_range_nm": [
             850.2,
@@ -347,13 +353,8 @@ with open(
 # 8. QUALITY-CONTROL PLOTS
 # =====================================================
 
-# Bennu spectrum and selected cutoff.
 plt.figure(figsize=(11, 5))
-plt.plot(
-    bennu_wavelength,
-    bennu,
-    linewidth=0.8
-)
+plt.plot(bennu_wavelength, bennu, linewidth=0.8)
 plt.axvline(
     ANALYSIS_MAX,
     linestyle="--",
@@ -373,16 +374,11 @@ plt.savefig(
 plt.close()
 
 
-# Mineral reference spectra.
 plt.figure(figsize=(11, 6))
 
 for mineral in MINERALS:
     data = mineral_data[mineral]
-    plt.plot(
-        data[:, 0],
-        data[:, 1],
-        label=mineral
-    )
+    plt.plot(data[:, 0], data[:, 1], label=mineral)
 
 plt.axvspan(
     common_min,
@@ -390,7 +386,6 @@ plt.axvspan(
     alpha=0.15,
     label="Common analysis range"
 )
-
 plt.xlabel("Wavelength (µm)")
 plt.ylabel("Reflectance")
 plt.title("Four Mineral Reference Spectra")
@@ -404,7 +399,6 @@ plt.savefig(
 plt.close()
 
 
-# Endmember matrix on common grid.
 plt.figure(figsize=(11, 6))
 
 for i, mineral in enumerate(MINERALS):
@@ -427,15 +421,11 @@ plt.savefig(
 plt.close()
 
 
-# Bennu validity mask.
 plt.figure(figsize=(11, 3))
-plt.plot(
-    bennu_wavelength,
-    bennu_valid.astype(int)
-)
+plt.plot(bennu_wavelength, bennu_valid.astype(int))
 plt.xlabel("Wavelength (µm)")
 plt.ylabel("Valid channel")
-plt.title("Bennu Wavelength Validity Mask")
+plt.title("Bennu Original-Grid Validity Mask")
 plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig(
@@ -449,33 +439,34 @@ plt.close()
 # 9. FINAL VALIDATION
 # =====================================================
 
+assert bennu_valid.shape == bennu.shape
+assert common_valid_mask.shape == common_bennu.shape
+assert common_wavelength.shape == common_bennu.shape
+assert endmember_matrix.shape == (
+    len(common_wavelength),
+    len(MINERALS)
+)
+
+assert np.all(common_valid_mask)
+assert np.all(np.isfinite(common_wavelength))
+assert np.all(np.isfinite(common_bennu))
+assert np.all(np.isfinite(endmember_matrix))
+assert np.all(np.diff(common_wavelength) > 0)
+
 print("\n========== DATASET CREATED ==========")
 
-print(
-    "Common wavelength range:",
-    common_min,
-    "to",
-    common_max,
-    "µm"
-)
-
+print("Common wavelength range:", common_min, "to", common_max, "µm")
 print("Common channels:", len(common_wavelength))
-
-print(
-    "Endmember matrix shape:",
-    endmember_matrix.shape
-)
-
+print("Endmember matrix shape:", endmember_matrix.shape)
 print("Mineral column order:", MINERALS)
 
-print("Bennu full spectrum shape:", bennu.shape)
+print("Original Bennu spectrum shape:", bennu.shape)
+print("Original validity mask shape:", bennu_valid.shape)
+print("Common Bennu spectrum shape:", common_bennu.shape)
+print("Common validity mask shape:", common_valid_mask.shape)
 
 print("Valid Bennu channels:", np.sum(bennu_valid))
-
-print(
-    "Excluded Bennu channels:",
-    np.sum(~bennu_valid)
-)
+print("Excluded Bennu channels:", np.sum(~bennu_valid))
 
 print("\nSaved processed files in:", OUTPUT)
 print("Saved QC plots in:", FIGURES)
