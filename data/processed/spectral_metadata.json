@@ -1,0 +1,51 @@
+{
+    "target": "Bennu",
+    "instrument": "OSIRIS-REx OVIRS",
+    "bennu_product": "SCIL3C",
+    "wavelength_unit": "micrometers",
+    "bennu_spectrum_unit": "I/F",
+    "mineral_reference_unit": "reflectance",
+    "minerals_column_order": [
+        "calcite",
+        "magnetite",
+        "olivine",
+        "serpentine"
+    ],
+    "common_measured_range_um": [
+        1.8,
+        4.0
+    ],
+    "common_channel_count": 619,
+    "analysis_cutoff_um": 4.0,
+    "bennu_mask_rule": "Finite Bennu values with wavelength below 4.0 µm",
+    "interpolation": "Linear interpolation",
+    "extrapolation": false,
+    "mineral_sources": {
+        "calcite": "calcite.tab.txt",
+        "magnetite": "magnetite.tab.txt",
+        "olivine": "olivine.tab.txt",
+        "serpentine": "serpentine.tab"
+    },
+    "serpentine_notes": {
+        "sample": "Lizardite C53",
+        "sample_id": "JB-JLB-526",
+        "relab_spectrum_id": "1101s526",
+        "measurement_geometry": "Biconical",
+        "instrument": "Nicolet 740 FTIR with Spectra-Tech Bi-conical Diffuse Reflectance Accessory",
+        "measurement_date": "2001-11-30",
+        "original_samples": 2580,
+        "original_wavelength_range_nm": [
+            850.2,
+            25920.7
+        ],
+        "reported_splice_nm": 3100,
+        "observed_issue": "Increased high-frequency noise reported around and after the splice. Local visual inspection showed no obvious abrupt reflectance step.",
+        "processing": "Wavelength-reflectance pairs sorted together; original reference file preserved."
+    },
+    "scientific_cautions": [
+        "Mineral laboratory reflectance and Bennu I/F are different measurement quantities and geometries.",
+        "Direct unmixing requires appropriate normalization and interpretation.",
+        "The 4.0 µm Bennu cutoff is a conservative analysis choice, not proof that all channels below it are free of measurement effects.",
+        "The serpentine splice has not been independently calibrated or fully validated."
+    ]
+}
