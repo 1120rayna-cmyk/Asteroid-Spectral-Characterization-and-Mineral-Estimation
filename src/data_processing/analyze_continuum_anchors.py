@@ -209,7 +209,7 @@ def main():
         label="Right anchor option 2",
     )
 
-    ax1.set_ylabel("Reflectance (I/F)")
+    ax1.set_ylabel("I/F (dimensionless)")
     ax1.set_title("Original and Smoothed Bennu Hydration Spectrum")
     ax1.legend(fontsize=8, ncol=2)
     ax1.grid(alpha=0.3)
@@ -292,7 +292,7 @@ def main():
     )
 
     ax2.set_xlabel("Wavelength (µm)")
-    ax2.set_ylabel("Continuum-removed reflectance")
+    ax2.set_ylabel("Continuum-removed I/F")
     ax2.set_title("Continuum-Removed Spectra: Anchor and Smoothing Sensitivity")
     ax2.legend(fontsize=8, ncol=2)
     ax2.grid(alpha=0.3)
