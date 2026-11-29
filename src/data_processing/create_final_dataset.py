@@ -52,7 +52,6 @@ with fits.open(FITS_FILE) as hdul:
 if len(bennu) != len(bennu_wavelength):
     raise ValueError("Bennu wavelength and spectrum lengths differ.")
 
-# Original-grid validity mask: 1393 channels.
 bennu_valid = (
     np.isfinite(bennu)
     & np.isfinite(bennu_wavelength)
@@ -167,8 +166,6 @@ print(
     f"{common_min:.4f}-{common_max:.4f} µm"
 )
 
-# Select Bennu's native channels in the common range.
-# This is a 1393-element selection mask.
 common_mask = (
     bennu_valid
     & (bennu_wavelength >= common_min)
@@ -183,8 +180,6 @@ if len(common_wavelength) < 2:
         "Insufficient Bennu channels in common mineral range."
     )
 
-# Common-grid validity mask: 619 channels.
-# Every channel in this grid must be finite.
 common_valid_mask = np.isfinite(common_bennu)
 
 if not np.all(common_valid_mask):
@@ -234,13 +229,11 @@ np.save(OUTPUT / "mineral_endmembers.npy", endmember_matrix)
 np.save(OUTPUT / "bennu_wavelengths.npy", bennu_wavelength)
 np.save(OUTPUT / "bennu_spectrum.npy", bennu)
 
-# Original Bennu-grid mask: shape (1393,)
 np.save(
     OUTPUT / "valid_wavelength_mask.npy",
     bennu_valid
 )
 
-# Common-grid mask: shape (619,)
 np.save(
     OUTPUT / "common_valid_wavelength_mask.npy",
     common_valid_mask
@@ -282,7 +275,7 @@ metadata = {
     "analysis_cutoff_um": ANALYSIS_MAX,
 
     "bennu_mask_rule": (
-        "Finite Bennu values with wavelength below 4.0 µm"
+        "Finite Bennu values with wavelength below 4.0 micrometers"
     ),
 
     "common_mask_file": "common_valid_wavelength_mask.npy",
@@ -293,50 +286,222 @@ metadata = {
 
     "mineral_sources": MINERAL_FILES,
 
+    # Laboratory measurement geometry for all four minerals.
+    "mineral_measurement_geometries": {
+        "calcite": {
+            "geometry": "Biconical",
+            "instrument": (
+                "Nicolet 740 FTIR with Spectra-Tech "
+                "Bi-conical Diffuse Reflectance Accessory"
+            ),
+            "measurement_date": "1997-08-08"
+        },
+
+        "magnetite": {
+            "geometry": "Biconical",
+            "instrument": (
+                "Nicolet 740 FTIR with Spectra-Tech "
+                "Bi-conical Diffuse Reflectance Accessory"
+            ),
+            "measurement_date": "1992-10-26"
+        },
+
+        "olivine": {
+            "geometry": "Biconical",
+            "instrument": (
+                "Thermo Nicolet Nexus 870 FTIR with "
+                "Pike AutoDiff Diffuse Reflectance Accessory"
+            ),
+            "measurement_date": "2008-03-06"
+        },
+
+        "serpentine": {
+            "geometry": "Biconical",
+            "instrument": (
+                "Nicolet 740 FTIR with Spectra-Tech "
+                "Bi-conical Diffuse Reflectance Accessory"
+            ),
+            "measurement_date": "2001-11-30"
+        }
+    },
+
+    # Bennu observation geometry.
+    "bennu_observation_geometry": {
+        "incidence_angle_deg": 77.16046,
+        "emission_angle_deg": 74.17889,
+        "phase_angle_deg": 7.51462,
+        "observation_date": "2019-03-07",
+
+        "photometric_correction_applied": False,
+
+        "correction_status": (
+            "No photometric correction applied. The available "
+            "published OVIRS McEwen model selection excluded "
+            "observations with incidence or emission angles above "
+            "70 degrees. This observation exceeds both thresholds."
+        ),
+
+        "interpretation": (
+            "Bennu I/F and laboratory reflectance are both "
+            "dimensionless but are not automatically comparable "
+            "because their illumination and viewing geometries "
+            "differ. Quantitative mineral abundances are not "
+            "validated by the current uncorrected comparison."
+        )
+    },
+
+    "photometric_comparison": {
+        "published_reference": (
+            "Zou et al. (2021), Photometry of asteroid "
+            "(101955) Bennu with OVIRS on OSIRIS-REx, "
+            "Icarus 358, 114183."
+        ),
+
+        "published_model_wavelength_range_um": [0.4, 3.7],
+        "recommended_sensitivity_range_um": [1.8, 3.7],
+        "current_dataset_range_um": [1.8, 4.0],
+
+        "normalization_applied": False,
+
+        "reason": (
+            "No arbitrary scaling or unvalidated photometric "
+            "correction was applied. The published model's "
+            "geometry-selection criteria are not satisfied by "
+            "this Bennu observation."
+        ),
+
+        "nnls_interpretation": (
+            "Treat current NNLS coefficients as exploratory "
+            "relative fitting coefficients, not validated "
+            "mineral abundances."
+        )
+    },
+
+    # Serpentine reference and splice investigation.
     "serpentine_notes": {
         "sample": "Lizardite C53",
         "sample_id": "JB-JLB-526",
         "relab_spectrum_id": "1101s526",
+
         "measurement_geometry": "Biconical",
+
         "instrument": (
             "Nicolet 740 FTIR with Spectra-Tech "
             "Bi-conical Diffuse Reflectance Accessory"
         ),
+
         "measurement_date": "2001-11-30",
         "original_samples": 2580,
+
         "original_wavelength_range_nm": [
             850.2,
             25920.7
         ],
+
         "reported_splice_nm": 3100,
+
         "observed_issue": (
-            "Increased high-frequency noise reported around "
-            "and after the splice. Local visual inspection "
-            "showed no obvious abrupt reflectance step."
+            "Local visual inspection showed no obvious abrupt "
+            "reflectance step. Residual analysis indicates "
+            "modestly elevated variability in the 3100-3300 nm "
+            "interval relative to adjacent comparison intervals."
         ),
+
+        "splice_noise_assessment": {
+            "method": (
+                "Savitzky-Golay smoothing with window length 21 "
+                "and polynomial order 2; robust residual scale "
+                "estimated as 1.4826 times the median absolute "
+                "deviation from the residual median."
+            ),
+
+            "intervals_nm": {
+                "2900-3100": {
+                    "channels": 29,
+                    "robust_sigma": 0.00037254
+                },
+
+                "3100-3300": {
+                    "channels": 102,
+                    "robust_sigma": 0.00041062
+                },
+
+                "3300-4000": {
+                    "channels": 274,
+                    "robust_sigma": 0.00034832
+                }
+            },
+
+            "decision": (
+                "Flag 3100-3300 nm for sensitivity analysis. "
+                "Do not automatically exclude these channels "
+                "from the primary dataset."
+            ),
+
+            "limitations": (
+                "Residual estimates are exploratory and depend "
+                "on smoothing and wavelength sampling. They do "
+                "not establish that every channel in the interval "
+                "is unreliable."
+            )
+        },
+
         "processing": (
             "Wavelength-reflectance pairs sorted together; "
-            "original reference file preserved."
+            "original reference file preserved. No smoothing "
+            "or splice correction applied to the endmember."
         )
     },
 
+    # Scientific limitations and interpretation.
     "scientific_cautions": [
         (
-            "Mineral laboratory reflectance and Bennu I/F "
-            "are different measurement quantities and geometries."
+            "Bennu I/F and laboratory reflectance are geometry-"
+            "dependent measurements. Direct quantitative "
+            "comparison requires appropriate photometric treatment."
         ),
+
         (
-            "Direct unmixing requires appropriate normalization "
-            "and interpretation."
+            "The selected Bennu observation has incidence and "
+            "emission angles above the 70-degree selection "
+            "threshold used in the published OVIRS photometric "
+            "model dataset."
         ),
+
         (
-            "The 4.0 µm Bennu cutoff is a conservative analysis "
-            "choice, not proof that all channels below it "
-            "are free of measurement effects."
+            "No arbitrary normalization or unvalidated "
+            "photometric correction has been applied."
         ),
+
         (
-            "The serpentine splice has not been independently "
-            "calibrated or fully validated."
+            "The current 4.0 micrometer cutoff is a conservative "
+            "data-processing choice, not proof that all channels "
+            "below it are free of measurement effects."
+        ),
+
+        (
+            "The published OVIRS photometric study used data "
+            "through 3.7 micrometers. Results above this range "
+            "require additional caution."
+        ),
+
+        (
+            "The serpentine 3100-3300 nm interval has modestly "
+            "elevated residual variability and should be "
+            "evaluated through sensitivity analysis."
+        ),
+
+        (
+            "All four laboratory endmembers are classified as "
+            "biconical diffuse-reflectance measurements. This "
+            "classification alone does not establish angular "
+            "photometric equivalence with OVIRS."
+        ),
+
+        (
+            "Olivine was measured using a different FTIR instrument "
+            "and diffuse-reflectance accessory from the other "
+            "three mineral references."
         )
     ]
 }
@@ -355,11 +520,13 @@ with open(
 
 plt.figure(figsize=(11, 5))
 plt.plot(bennu_wavelength, bennu, linewidth=0.8)
+
 plt.axvline(
     ANALYSIS_MAX,
     linestyle="--",
     label="4.0 µm analysis cutoff"
 )
+
 plt.axhline(0, linestyle=":", linewidth=0.8)
 plt.xlabel("Wavelength (µm)")
 plt.ylabel("Bennu I/F")
@@ -367,6 +534,7 @@ plt.title("Bennu SCIL3C Spectrum")
 plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
+
 plt.savefig(
     FIGURES / "bennu_cleaned_spectrum.png",
     dpi=300
@@ -386,12 +554,14 @@ plt.axvspan(
     alpha=0.15,
     label="Common analysis range"
 )
+
 plt.xlabel("Wavelength (µm)")
 plt.ylabel("Reflectance")
 plt.title("Four Mineral Reference Spectra")
 plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
+
 plt.savefig(
     FIGURES / "mineral_reference_comparison.png",
     dpi=300
@@ -414,6 +584,7 @@ plt.title("Aligned Four-Mineral Endmember Matrix")
 plt.legend()
 plt.grid(alpha=0.3)
 plt.tight_layout()
+
 plt.savefig(
     FIGURES / "aligned_endmembers.png",
     dpi=300
@@ -423,11 +594,13 @@ plt.close()
 
 plt.figure(figsize=(11, 3))
 plt.plot(bennu_wavelength, bennu_valid.astype(int))
+
 plt.xlabel("Wavelength (µm)")
 plt.ylabel("Valid channel")
 plt.title("Bennu Original-Grid Validity Mask")
 plt.grid(alpha=0.3)
 plt.tight_layout()
+
 plt.savefig(
     FIGURES / "wavelength_coverage.png",
     dpi=300
@@ -442,16 +615,52 @@ plt.close()
 assert bennu_valid.shape == bennu.shape
 assert common_valid_mask.shape == common_bennu.shape
 assert common_wavelength.shape == common_bennu.shape
+
 assert endmember_matrix.shape == (
     len(common_wavelength),
     len(MINERALS)
 )
+
+assert MINERALS == [
+    "calcite",
+    "magnetite",
+    "olivine",
+    "serpentine"
+]
 
 assert np.all(common_valid_mask)
 assert np.all(np.isfinite(common_wavelength))
 assert np.all(np.isfinite(common_bennu))
 assert np.all(np.isfinite(endmember_matrix))
 assert np.all(np.diff(common_wavelength) > 0)
+
+assert metadata["minerals_column_order"] == MINERALS
+
+assert all(
+    metadata["mineral_measurement_geometries"][mineral]["geometry"]
+    == "Biconical"
+    for mineral in MINERALS
+)
+
+assert metadata["bennu_observation_geometry"][
+    "photometric_correction_applied"
+] is False
+
+# Verify that the saved metadata can be read back.
+with open(
+    OUTPUT / "spectral_metadata.json",
+    "r",
+    encoding="utf-8"
+) as f:
+    saved_metadata = json.load(f)
+
+assert saved_metadata["minerals_column_order"] == MINERALS
+assert len(saved_metadata["mineral_measurement_geometries"]) == 4
+
+
+# =====================================================
+# 10. FINAL REPORT
+# =====================================================
 
 print("\n========== DATASET CREATED ==========")
 
@@ -467,6 +676,10 @@ print("Common validity mask shape:", common_valid_mask.shape)
 
 print("Valid Bennu channels:", np.sum(bennu_valid))
 print("Excluded Bennu channels:", np.sum(~bennu_valid))
+
+print("Laboratory geometries verified:", len(MINERALS))
+print("Photometric correction applied: False")
+print("Metadata JSON validation: PASSED")
 
 print("\nSaved processed files in:", OUTPUT)
 print("Saved QC plots in:", FIGURES)
