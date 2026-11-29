@@ -1,0 +1,3 @@
+wavelength_range,valid_channels,number_of_endmembers,condition_number_normalized,largest_singular_value,smallest_singular_value
+1.8-4.0 um,619,4,55.545833554862874,1.9386641748499478,0.03490206286912807
+1.8-3.7 um,559,4,63.518833168369106,1.9433504070854075,0.030594869429263233
