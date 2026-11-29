@@ -27,7 +27,6 @@ BAND_RANGE = (2.68, 2.85)
 SMOOTHING_WINDOWS = [11, 15]
 POLYORDER = 2
 
-# Continuum values at or below this scale are treated as numerically unsafe.
 ABSOLUTE_CONTINUUM_TOLERANCE = 1e-8
 RELATIVE_CONTINUUM_TOLERANCE = 1e-6
 
@@ -94,19 +93,14 @@ def calculate_continuum(x, smoothed, left_range, right_range):
         (right_y - left_y) / (right_x - left_x)
     ) * (x - left_x)
 
-    finite_continuum = continuum[np.isfinite(continuum)]
+    if not np.all(np.isfinite(continuum)):
+        raise ValueError("Non-finite continuum values encountered.")
 
-    if finite_continuum.size == 0:
-        raise ValueError("Continuum contains no finite values.")
-
-    scale = np.max(np.abs(finite_continuum))
+    scale = np.max(np.abs(continuum))
     tolerance = max(
         ABSOLUTE_CONTINUUM_TOLERANCE,
         RELATIVE_CONTINUUM_TOLERANCE * scale,
     )
-
-    if not np.all(np.isfinite(continuum)):
-        raise ValueError("Non-finite continuum values encountered.")
 
     if np.any(np.abs(continuum) <= tolerance):
         raise ValueError(
@@ -134,6 +128,9 @@ def main():
 
     print("\n===== ANCHOR ROBUSTNESS ANALYSIS =====")
     print(f"Valid hydration-band channels: {len(band_x)}")
+
+    successful_combinations = 0
+    total_combinations = len(SMOOTHING_WINDOWS) * len(ANCHOR_TESTS)
 
     for window in SMOOTHING_WINDOWS:
         if window > len(y):
@@ -171,6 +168,8 @@ def main():
                 center = band_x[minimum_index]
                 depth = (1 - band_values[minimum_index]) * 100
 
+                successful_combinations += 1
+
                 print(
                     f"Left {left_range}, Right {right_range} | "
                     f"Centre: {center:.4f} µm | "
@@ -181,6 +180,11 @@ def main():
                 print(
                     f"Skipping anchors {left_range}, {right_range}: {error}"
                 )
+
+    print(
+        f"\nSuccessful combinations: "
+        f"{successful_combinations}/{total_combinations}"
+    )
 
 
 if __name__ == "__main__":
