@@ -1,0 +1,6 @@
+spectrum,band_minimum_um,apparent_band_depth_percent,left_anchor_range_um,right_anchor_range_um,band_range_um
+Bennu,2.765,16.46,2.52-2.58,3.00-3.08,2.65-2.90
+Calcite,2.7902,5.81,2.52-2.58,3.00-3.08,2.65-2.90
+Magnetite,2.7142,3.83,2.52-2.58,3.00-3.08,2.65-2.90
+Olivine,2.712,84.62,2.52-2.58,3.00-3.08,2.65-2.90
+Serpentine,2.7164,95.38,2.52-2.58,3.00-3.08,2.65-2.90

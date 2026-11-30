@@ -1,0 +1,69 @@
+PROJECT: Asteroid Spectral Characterisation and Mineral Estimation
+TARGET: Asteroid Bennu (101955)
+MISSION: NASA OSIRIS-REx
+INSTRUMENT: OVIRS
+
+OBSERVATION DETAILS
+-------------------
+Observation date: 2019-03-07T17:28:35.205Z
+Mission phase: Detailed Survey
+Exposure time: 0.9102 seconds
+Incidence angle: 77.160457 degrees
+Emission angle: 74.178891 degrees
+Phase angle: 7.514621 degrees
+
+DATA PRODUCTS
+-------------
+L3a: Resampled calibrated radiance
+L3c: Reflectance (I/F)
+
+SPECTRAL COVERAGE
+-----------------
+Number of wavelength channels: 1393
+Wavelength range: 0.392–4.34 micrometers
+L3a-L3c wavelength grid difference: 0.0 micrometers
+
+L3a RADIANCE
+------------
+Minimum: 1.9020406332390736e-05
+Maximum: 0.0007401734104518714
+NaN values: 0
+
+L3a UNCERTAINTY
+---------------
+Minimum: 1.3417814374632535e-07
+Maximum: 8.059471412205741e-06
+NaN values: 0
+
+RELATIVE UNCERTAINTY
+--------------------
+Minimum: 0.254978%
+Maximum: 2.407319%
+Mean: 0.880770%
+Median: 0.836740%
+
+QUALITY ARRAY
+-------------
+Unique quality values: 0.0
+Count: 1393
+Total channels: 1393
+
+NOTE:
+The numerical meaning of quality value 0.0 has not yet
+been independently verified from the product documentation.
+
+L3c REFLECTANCE QUALITY CHECK
+-----------------------------
+Negative values: 63
+Zero values: 0
+Positive values: 1330
+NaN/Infinite values: 0
+
+SCIENTIFIC CAUTION
+------------------
+L3a radiance uncertainty must not be directly treated as
+L3c reflectance uncertainty without appropriate uncertainty
+propagation and calibration validation.
+
+The single observation is a preliminary dataset and does
+not establish mineral abundance ground truth.

@@ -1,0 +1,132 @@
+{
+    "target": "Bennu",
+    "instrument": "OSIRIS-REx OVIRS",
+    "bennu_product": "SCIL3C",
+    "wavelength_unit": "micrometers",
+    "bennu_spectrum_unit": "I/F",
+    "mineral_reference_unit": "reflectance",
+    "minerals_column_order": [
+        "calcite",
+        "magnetite",
+        "olivine",
+        "serpentine"
+    ],
+    "common_measured_range_um": [
+        1.8,
+        4.0
+    ],
+    "common_channel_count": 619,
+    "original_bennu_channel_count": 1393,
+    "original_valid_mask_shape": [
+        1393
+    ],
+    "common_valid_mask_shape": [
+        619
+    ],
+    "analysis_cutoff_um": 4.0,
+    "bennu_mask_rule": "Finite Bennu values with wavelength below 4.0 micrometers",
+    "common_mask_file": "common_valid_wavelength_mask.npy",
+    "original_mask_file": "valid_wavelength_mask.npy",
+    "interpolation": "Linear interpolation",
+    "extrapolation": false,
+    "mineral_sources": {
+        "calcite": "calcite.tab.txt",
+        "magnetite": "magnetite.tab.txt",
+        "olivine": "olivine.tab.txt",
+        "serpentine": "serpentine.tab"
+    },
+    "mineral_measurement_geometries": {
+        "calcite": {
+            "geometry": "Biconical",
+            "instrument": "Nicolet 740 FTIR with Spectra-Tech Bi-conical Diffuse Reflectance Accessory",
+            "measurement_date": "1997-08-08"
+        },
+        "magnetite": {
+            "geometry": "Biconical",
+            "instrument": "Nicolet 740 FTIR with Spectra-Tech Bi-conical Diffuse Reflectance Accessory",
+            "measurement_date": "1992-10-26"
+        },
+        "olivine": {
+            "geometry": "Biconical",
+            "instrument": "Thermo Nicolet Nexus 870 FTIR with Pike AutoDiff Diffuse Reflectance Accessory",
+            "measurement_date": "2008-03-06"
+        },
+        "serpentine": {
+            "geometry": "Biconical",
+            "instrument": "Nicolet 740 FTIR with Spectra-Tech Bi-conical Diffuse Reflectance Accessory",
+            "measurement_date": "2001-11-30"
+        }
+    },
+    "bennu_observation_geometry": {
+        "incidence_angle_deg": 77.16046,
+        "emission_angle_deg": 74.17889,
+        "phase_angle_deg": 7.51462,
+        "observation_date": "2019-03-07",
+        "photometric_correction_applied": false,
+        "correction_status": "No photometric correction applied. The available published OVIRS McEwen model selection excluded observations with incidence or emission angles above 70 degrees. This observation exceeds both thresholds.",
+        "interpretation": "Bennu I/F and laboratory reflectance are both dimensionless but are not automatically comparable because their illumination and viewing geometries differ. Quantitative mineral abundances are not validated by the current uncorrected comparison."
+    },
+    "photometric_comparison": {
+        "published_reference": "Zou et al. (2021), Photometry of asteroid (101955) Bennu with OVIRS on OSIRIS-REx, Icarus 358, 114183.",
+        "published_model_wavelength_range_um": [
+            0.4,
+            3.7
+        ],
+        "recommended_sensitivity_range_um": [
+            1.8,
+            3.7
+        ],
+        "current_dataset_range_um": [
+            1.8,
+            4.0
+        ],
+        "normalization_applied": false,
+        "reason": "No arbitrary scaling or unvalidated photometric correction was applied. The published model's geometry-selection criteria are not satisfied by this Bennu observation.",
+        "nnls_interpretation": "Treat current NNLS coefficients as exploratory relative fitting coefficients, not validated mineral abundances."
+    },
+    "serpentine_notes": {
+        "sample": "Lizardite C53",
+        "sample_id": "JB-JLB-526",
+        "relab_spectrum_id": "1101s526",
+        "measurement_geometry": "Biconical",
+        "instrument": "Nicolet 740 FTIR with Spectra-Tech Bi-conical Diffuse Reflectance Accessory",
+        "measurement_date": "2001-11-30",
+        "original_samples": 2580,
+        "original_wavelength_range_nm": [
+            850.2,
+            25920.7
+        ],
+        "reported_splice_nm": 3100,
+        "observed_issue": "Local visual inspection showed no obvious abrupt reflectance step. Residual analysis indicates modestly elevated variability in the 3100-3300 nm interval relative to adjacent comparison intervals.",
+        "splice_noise_assessment": {
+            "method": "Savitzky-Golay smoothing with window length 21 and polynomial order 2; robust residual scale estimated as 1.4826 times the median absolute deviation from the residual median.",
+            "intervals_nm": {
+                "2900-3100": {
+                    "channels": 29,
+                    "robust_sigma": 0.00037254
+                },
+                "3100-3300": {
+                    "channels": 102,
+                    "robust_sigma": 0.00041062
+                },
+                "3300-4000": {
+                    "channels": 274,
+                    "robust_sigma": 0.00034832
+                }
+            },
+            "decision": "Flag 3100-3300 nm for sensitivity analysis. Do not automatically exclude these channels from the primary dataset.",
+            "limitations": "Residual estimates are exploratory and depend on smoothing and wavelength sampling. They do not establish that every channel in the interval is unreliable."
+        },
+        "processing": "Wavelength-reflectance pairs sorted together; original reference file preserved. No smoothing or splice correction applied to the endmember."
+    },
+    "scientific_cautions": [
+        "Bennu I/F and laboratory reflectance are geometry-dependent measurements. Direct quantitative comparison requires appropriate photometric treatment.",
+        "The selected Bennu observation has incidence and emission angles above the 70-degree selection threshold used in the published OVIRS photometric model dataset.",
+        "No arbitrary normalization or unvalidated photometric correction has been applied.",
+        "The current 4.0 micrometer cutoff is a conservative data-processing choice, not proof that all channels below it are free of measurement effects.",
+        "The published OVIRS photometric study used data through 3.7 micrometers. Results above this range require additional caution.",
+        "The serpentine 3100-3300 nm interval has modestly elevated residual variability and should be evaluated through sensitivity analysis.",
+        "All four laboratory endmembers are classified as biconical diffuse-reflectance measurements. This classification alone does not establish angular photometric equivalence with OVIRS.",
+        "Olivine was measured using a different FTIR instrument and diffuse-reflectance accessory from the other three mineral references."
+    ]
+}
