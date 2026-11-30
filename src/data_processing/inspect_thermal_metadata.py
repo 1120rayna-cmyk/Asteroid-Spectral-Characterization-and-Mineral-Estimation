@@ -1,8 +1,18 @@
+from pathlib import Path
 from astropy.io import fits
 import xml.etree.ElementTree as ET
 
-fits_path = r"C:\Users\ffgon\Downloads\20190307T172835S205_ovr_scil3c_calv2.fits"
-xml_path = r"C:\Users\ffgon\Downloads\20190307T172835S205_ovr_scil3c_calv2.xml"
+ROOT = Path(__file__).resolve().parents[2]
+
+fits_path = (
+    ROOT / "data" / "raw" / "ovirs_detailed_survey"
+    / "20190307T172835S205_ovr_scil3c_calv2.fits"
+)
+
+xml_path = (
+    ROOT / "data" / "raw" / "ovirs_detailed_survey"
+    / "OSIRIS_REx_OVIRS_Bennu.xml"
+)
 
 print("\n===== FITS HEADER INVESTIGATION =====")
 
