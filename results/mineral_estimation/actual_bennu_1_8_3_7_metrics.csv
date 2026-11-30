@@ -1,0 +1,11 @@
+metric,value
+lower_wavelength_um,1.8
+upper_wavelength_um,3.7
+usable_channels,559
+rmse,0.0003393331322740274
+mae,0.0002174899401564834
+mean_residual,3.576672231766321e-06
+residual_std,0.00033931428215542165
+maximum_absolute_residual,0.002045330526646648
+r_squared,0.7260436557313807
+coefficient_sum,0.3041876499139492

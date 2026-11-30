@@ -1,0 +1,10 @@
+metric,value
+usable_channels,619
+negative_observations,1
+rmse,0.0009316910888305294
+mae,0.0003846546077792231
+mean_residual,2.2826737193080187e-06
+residual_std,0.0009316882925136008
+maximum_absolute_residual,0.009031055717686774
+r_squared,0.2546157503014025
+coefficient_sum,0.2866885902404392
