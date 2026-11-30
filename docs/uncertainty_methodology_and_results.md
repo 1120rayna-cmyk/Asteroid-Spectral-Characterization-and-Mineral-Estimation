@@ -202,7 +202,19 @@ Removing wavelength intervals changed the fitted coefficients by different amoun
 | 3.10–3.30 μm | +0.8% | +0.2% | −1.0% |
 | 3.70–3.995 μm | −46.6% | +6.6% | +14.5% |
 | All three intervals | −70.1% | +8.0% | +27.1% |
+The absolute coefficient values for the 3.10–3.30 μm exclusion are:
 
+| Mineral | Baseline coefficient | After exclusion | Percentage change |
+|---|---:|---:|---:|
+| Calcite | 0.00355612 | 0.00358423 | +0.8% |
+| Magnetite | 0.27771181 | 0.27831397 | +0.2% |
+| Olivine | 0.00000000 | 0.00000000 | Remained zero |
+| Serpentine | 0.00542065 | 0.00536419 | -1.0% |
+
+The exclusion of this interval produced relatively small changes in the
+fitted coefficients under the current NNLS model. This is a sensitivity
+result for the selected wavelength interval, not proof that the serpentine
+reference spectrum is free from sampling or splice-related errors.
 Olivine remained zero in all four scenarios.
 
 The results show that the fitted coefficients depend on the wavelength intervals included in the analysis. The long-wavelength interval above 3.7 μm had a particularly noticeable effect on the calcite coefficient.
@@ -336,7 +348,17 @@ There are important limitations:
 - The analysis does not establish the physical absence or presence of a mineral from a zero or nonzero fitted coefficient.
 
 Consequently, these results should be described as robustness and sensitivity experiments rather than calibrated mineral-abundance uncertainty estimates.
+### Observation Geometry Limitation
 
+The OVIRS incidence angle (77.16046°) and emission angle (74.17889°)
+are boresight geometry values, not FOV-averaged angles. Although the
+FOV fill factor is 1.0, indicating complete surface coverage within the
+field of view, this does not convert the reported angles into averages.
+
+The relatively high incidence and emission angles should be considered
+when interpreting the Bennu I/F spectrum and its compatibility with
+laboratory endmember reflectance spectra. The original geometry values
+were retained without modification.
 ## 6. Output Files and Figures
 
 ### 6.1 Experiment CSV outputs

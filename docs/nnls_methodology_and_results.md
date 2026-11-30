@@ -150,6 +150,28 @@ The two wavelength intervals are selected using inclusive wavelength bounds:
 
 The restricted interval allows the effect of changing the wavelength selection on the estimated coefficients and reconstruction quality to be investigated.
 
+### 3.1 Observation Geometry Metadata
+
+The OVIRS geometry metadata was inspected using the SCIL3C product metadata and the OVIRS Software Interface Specification.
+
+The recorded geometry values are:
+
+| Parameter | Value |
+|---|---:|
+| Incidence angle | 77.16046° |
+| Emission angle | 74.17889° |
+| Phase angle | 7.51462° |
+| Bore flag | 1 |
+| FOV fill flag | 1 |
+| FOV fill factor | 1.0 |
+
+The incidence and emission angles are defined at the boresight intersection with Bennu's surface. They are not field-of-view (FOV)-averaged angles.
+
+The FOV fill flag and fill factor indicate that the entire instrument field of view is filled by Bennu. They do not indicate that the reported geometry angles are spatial averages.
+
+Both incidence and emission angles are relatively high. This is an important consideration when interpreting the observed spectrum and comparing it directly with laboratory reference spectra.
+
+The original geometry measurements were retained without modification.
 ## 4. NNLS Implementation
 
 The main implementation is located in:
@@ -686,7 +708,11 @@ Since the number and identity of fitted channels differ, comparisons must be int
 The selected serpentine endmember is a lizardite sample. Its laboratory spectrum includes a splice at approximately 3100 nm and has high-frequency noise after the splice.
 
 Although no obvious reflectance step was observed during visual inspection, the quality and calibration of the spectrum remain considerations when interpreting the results.
-
+The wavelength interval from approximately 3.10–3.30 μm was specifically
+investigated through a missing-band sensitivity experiment. Excluding this
+interval produced only modest changes in the fitted coefficients. However,
+this does not establish that the serpentine splice or wavelength sampling
+has no effect on the estimation.
 ### 12.6 Zero coefficients
 
 A zero NNLS coefficient indicates that the optimizer did not assign a positive fitted contribution to that endmember under the current model.
